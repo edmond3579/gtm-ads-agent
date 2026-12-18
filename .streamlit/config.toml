@@ -3,4 +3,10 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#0866FF"
+primaryColor = "#0866ff"
+backgroundColor = "#f0f2f5"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1c1e21"
+borderColor = "#dadde1"
+baseRadius = "8px"
+baseFontSize = 15
