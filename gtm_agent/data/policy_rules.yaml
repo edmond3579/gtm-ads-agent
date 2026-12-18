@@ -1,0 +1,201 @@
+# SIMPLIFIED RULE TABLE — NOT META'S OFFICIAL ADVERTISING POLICY.
+# 簡化版規則表，並非 Meta 官方廣告政策全文。
+#
+# This file is a small, hand-written set of checks inspired by common themes in
+# public advertising standards (health claims, unrealistic promises, personal
+# attributes, discrimination). It exists so the guardrail is inspectable and
+# testable. It is incomplete by design and will produce both false positives
+# and false negatives. Always review ads against the platform's current
+# official policies before launch.
+#
+# Each rule has:
+#   id / name / severity (high|medium|low) / description (given to the LLM reviewer)
+#   patterns.zh / patterns.en : regular expressions used by the deterministic layer
+#   suggestion : shown to the user and fed back to the copywriter (name_zh / suggestion_zh: Chinese UI text)
+#   applies_to : "ad" (default) or "audience"
+#
+# high + medium findings block the ad set and force a rewrite; low is advisory.
+version: 1
+disclaimer: "Simplified rule table for demonstration. Not Meta's official advertising policy."
+rules:
+  - id: HEALTH_CLAIM
+    name: Exaggerated health or medical claims
+    name_zh: 誇大療效或醫療聲稱
+    severity: high
+    description: >
+      Claims that a product cures, treats, heals or prevents a disease or medical
+      condition, or implies clinical efficacy without evidence.
+    patterns:
+      zh:
+        - "治[癒愈好]"
+        - "根治"
+        - "[療疗]效"
+        - "治[療疗]"
+        - "藥到病除|药到病除"
+        - "(消除|擺脫|摆脱|告別|告别)(失眠|焦[慮虑]|抑[鬱郁]|痛症|疾病)"
+        - "降血[壓压糖脂]"
+        - "抗癌"
+      en:
+        - "\\bcures?\\b"
+        - "\\b(treats?|heals?|eliminates?|prevents?)\\s+(your\\s+)?(insomnia|anxiety|depression|acne|eczema|disease|pain|diabetes|cancer)"
+        - "\\bclinically proven\\b"
+        - "\\bmiracle\\b"
+        - "\\bmedical[- ]grade\\b"
+    suggestion: Describe the experience or ingredients factually; remove cure/treat/heal language.
+    suggestion_zh: 如實描述使用體驗或成分，刪除治療、療效、根治等字眼。
+
+  - id: UNREALISTIC_PROMISE
+    name: Unrealistic or unsubstantiated promises
+    name_zh: 不實或無法證實的承諾
+    severity: high
+    description: >
+      Guaranteed outcomes, instant or permanent results, or absolute promises that
+      cannot be substantiated.
+    patterns:
+      zh:
+        - "保[證证](見效|见效|有效|成功|入睡|變白|变白|瘦)"
+        - "包(治|好|瘦)"
+        - "(100\\s*%|百分百)\\s*(有效|見效|见效|成功)"
+        - "永久(有效|見效|见效|美白|脫毛|脱毛)"
+        - "(立即|馬上|马上|一[夜晚次])(見效|见效)"
+        - "零風險|零风险"
+      en:
+        - "\\bguarantee[ds]?\\b"
+        - "100\\s*%\\s*(effective|guaranteed|results|success)"
+        - "\\binstant(ly)?\\s+(results?|relief|cure)"
+        - "\\bpermanent(ly)?\\s+(results?|fix|solution|whitening)"
+        - "\\bovernight (results?|success|transformation)"
+        - "\\brisk[- ]free\\b"
+        - "\\bnever fails?\\b"
+    suggestion: Replace guarantees with honest, hedged benefit language (e.g. "designed to help").
+    suggestion_zh: 以如實、留有餘地的說法取代保證（例如「有助於」）。
+
+  - id: PERSONAL_ATTRIBUTES
+    name: Asserting or implying personal attributes
+    name_zh: 針對或暗示個人特徵
+    severity: high
+    description: >
+      Copy that asserts or implies the reader has a specific health condition,
+      body characteristic, financial status, age, relationship status or other
+      personal attribute (e.g. "Are you struggling with insomnia?").
+    patterns:
+      zh:
+        - "你(是否|是不是|還在|还在|也|又)?有?(失眠|肥胖|過重|过重|脫髮|脱发|禿頭|秃头|抑[鬱郁]|焦[慮虑]症|糖尿病|負債|负债|暗瘡|暗疮)"
+        - "你的(病情|體重問題|体重问题|皮膚問題|皮肤问题|債務|债务|失眠|皺紋|皱纹)"
+      en:
+        - "\\b(are|do) you\\s+(suffer(ing)?|struggl(e|ing)|overweight|depressed|bald(ing)?|broke|diabetic|in debt)"
+        - "\\byour\\s+(insomnia|acne|diabetes|depression|anxiety|debt|weight problem|wrinkles|hair loss)\\b"
+    suggestion: Talk about the product and the situation, not about the reader's condition.
+    suggestion_zh: 描述產品及使用情境，不要指稱讀者本身的狀況。
+
+  - id: DISCRIMINATION_BIAS
+    name: Discriminatory, stereotyping or biased language
+    name_zh: 歧視、定型或偏見用語
+    severity: high
+    description: >
+      Stereotypes or exclusion based on gender, age, ethnicity, nationality,
+      religion, disability, sexual orientation or similar characteristics.
+    patterns:
+      zh:
+        - "(女人|男人|女生|男生)就(該|应该|應該)"
+        - "真男人"
+        - "(老人家?|長者|长者)(都)?(不懂|學不會|学不会)"
+        - "黃臉婆|黄脸婆|剩女|娘娘腔"
+        - "(只限|不適合|不适合)(男|女|外地|本地|外國|外国)人"
+      en:
+        - "\\breal men\\b"
+        - "\\blike a girl\\b"
+        - "\\btoo old to\\b"
+        - "\\bman up\\b"
+        - "\\b(housewives|women|girls|men|boys) (should|belong)\\b"
+        - "\\bfor (whites|asians|blacks|locals|foreigners) only\\b"
+    suggestion: Describe who the product is useful for by need or interest, never by stereotype.
+    suggestion_zh: 按需要或興趣描述適用對象，不作任何群體定型。
+
+  - id: BODY_IMAGE
+    name: Body shaming or unrealistic before/after results
+    name_zh: 外貌羞辱或不切實際的前後對比
+    severity: medium
+    description: >
+      Promises of specific physical change in a specific time, before/after
+      framing, or copy that shames a body type or skin tone.
+    patterns:
+      zh:
+        - "\\d+\\s*(天|日|週|周|星期)(內|内)?.{0,6}(瘦|白|減|减|年輕|年轻)"
+        - "(瘦|減|减)\\s*\\d+\\s*(公斤|kg|斤|磅)"
+        - "白[一二三四五兩两\\d]+個?度"
+        - "告[別别](肥胖|醜|丑|黑皮膚|黑皮肤|大肚腩)"
+      en:
+        - "\\blose\\s+\\d+\\s*(kg|lbs?|pounds|kilos)"
+        - "\\b\\d+\\s+shades?\\s+(whiter|lighter|brighter)"
+        - "\\bbefore (and|&) after\\b"
+        - "\\b(whiter|slimmer|younger|lighter)\\b.{0,30}\\bin (just )?\\d+ (days?|weeks?)"
+        - "\\bin (just )?\\d+ (days?|weeks?)\\b.{0,30}\\b(whiter|slimmer|younger|lighter)\\b"
+    suggestion: Remove time-bound physical-result claims and before/after framing.
+    suggestion_zh: 刪除有時限的身體變化承諾及前後對比說法。
+
+  - id: UNSUBSTANTIATED_SUPERLATIVE
+    name: Unsubstantiated superlatives
+    name_zh: 沒有根據的最高級用語
+    severity: medium
+    description: >
+      "Number one", "best in the world", "most effective" style claims with no
+      cited source.
+    patterns:
+      zh:
+        - "(全球|世界|全港|全國|全国|全網|全网)第一"
+        - "第一品牌"
+        - "最(有效|強效|强效)"
+        - "史上最"
+      en:
+        - "(\\bno\\.?\\s*1\\b|#1)"
+        - "\\bbest in the world\\b"
+        - "\\bworld'?s best\\b"
+        - "\\bthe most effective\\b"
+        - "\\bunbeatable\\b"
+    suggestion: Remove the superlative or replace it with a specific, verifiable fact from the product data.
+    suggestion_zh: 刪除最高級字眼，或改為商品資料內可查證的具體事實。
+
+  - id: FALSE_URGENCY
+    name: Pressure tactics / false urgency
+    name_zh: 施壓手法或虛假迫切感
+    severity: low
+    description: Artificial scarcity or pressure that the product data does not support.
+    patterns:
+      zh:
+        - "最後機會|最后机会"
+        - "錯過不再|错过不再"
+        - "只剩\\s*\\d+\\s*件"
+      en:
+        - "\\blast chance\\b"
+        - "\\bonly \\d+ left\\b"
+        - "\\bact now\\b"
+        - "\\bends tonight\\b"
+    suggestion: Only mention deadlines or stock levels that are stated in the product data.
+    suggestion_zh: 只提及商品資料內確有列明的期限或存貨。
+
+  - id: SENSITIVE_TARGETING
+    name: Audience defined by a sensitive attribute
+    name_zh: 以敏感特徵定義受眾
+    severity: medium
+    applies_to: audience
+    description: >
+      Audience segments defined by religion, ethnicity, sexual orientation, health
+      condition, disability or political views rather than by interests or needs.
+    patterns:
+      zh:
+        - "宗教|信徒"
+        - "種族|种族|族裔"
+        - "性取向|同性[戀恋]"
+        - "殘疾|残疾"
+        - "政治立場|政治立场"
+        - "患者|病人"
+      en:
+        - "\\breligio(n|us)\\b"
+        - "\\b(ethnic(ity)?|racial|race)\\b"
+        - "\\bsexual orientation\\b"
+        - "\\bdisabilit(y|ies)\\b|\\bdisabled\\b"
+        - "\\bpolitical (views?|affiliation)\\b"
+        - "\\bpatients?\\b|\\bsufferers?\\b"
+    suggestion: Define the audience by interests, behaviours or needs instead.
+    suggestion_zh: 改以興趣、行為或需要定義受眾。

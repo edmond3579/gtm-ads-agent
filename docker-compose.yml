@@ -1,0 +1,12 @@
+# docker compose up --build   ->  http://localhost:8501
+# Works without a key (offline demo mode). To use DeepSeek, copy .env.example to .env and add your key.
+services:
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./.cache:/app/.cache
